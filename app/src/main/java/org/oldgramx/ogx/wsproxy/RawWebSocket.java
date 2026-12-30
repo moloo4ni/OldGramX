@@ -68,7 +68,7 @@ public final class RawWebSocket implements Closeable {
   private final Object writeLock = new Object();
   private volatile boolean closed;
 
-  private RawWebSocket (Socket socket, InputStream in, OutputStream out) {
+  RawWebSocket (Socket socket, InputStream in, OutputStream out) { // @MadeByLLM("gpt-5")
     this.socket = socket;
     this.in = in;
     this.out = out;
