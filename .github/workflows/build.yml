@@ -261,6 +261,25 @@ jobs:
           echo "Running Gradle task: $TASK (-Pabi=$ABI)"
           ./gradlew "$TASK" -Pabi="$ABI" --no-daemon --max-workers=2
 
+      # region @MadeByLLM("gpt-5", id = "audit-unit-tests")
+      - name: Run local unit tests
+        if: needs.prepare.outputs.build_type == 'Debug'
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          ABI: ${{ needs.prepare.outputs.abi }}
+        run: |
+          cap="$(tr '[:lower:]' '[:upper:]' <<< "${FLAVOR:0:1}")${FLAVOR:1}"
+          ./gradlew ":app:test${cap}DebugUnitTest" -Pabi="$ABI" --no-daemon --max-workers=2
+
+      - name: Upload unit test results
+        if: always() && needs.prepare.outputs.build_type == 'Debug'
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.flavor }}
+          path: app/build/test-results/test*DebugUnitTest/TEST-*.xml
+          retention-days: 7
+      # endregion
+
       - name: Collect flavor APKs
         run: |
           mkdir -p "$RUNNER_TEMP/apks"
